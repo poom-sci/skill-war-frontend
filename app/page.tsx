@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Avatar from "@/components/Avatar";
 import RiddleGame from "@/components/RiddleGame";
 import VoiceSetup from "@/components/VoiceSetup";
-import { elderSpeak, fetchVoiceAudio, getHistory, getVoice, riddleAnswer, riddleStart, type HistoryDay } from "@/lib/api";
+import { elderSpeak, fetchVoiceAudio, getHistory, getVoice, riddleAnswer, riddleStart, warmupTts, type HistoryDay } from "@/lib/api";
 import { listen, speak, stopSpeaking, sttSupported } from "@/lib/speech";
 
 type Phase = "idle" | "listening" | "thinking" | "speaking";
@@ -40,6 +40,11 @@ export default function Home() {
   const lastAudio = useRef<{ text: string; blob: Blob } | null>(null);
   const hasVoiceRef = useRef(false);
   hasVoiceRef.current = hasVoice;
+
+  // ปลุก endpoint เสียงโคลนหนึ่งครั้งตอนเปิดแอป (ใช้เวลาตื่นสักพัก ไม่ต้องรอผล)
+  useEffect(() => {
+    if (CLONE_TTS_LIVE) warmupTts();
+  }, []);
 
   // เปิดครั้งแรก: ดูว่าต้องตั้งเสียงไหม และดึงบทสนทนาล่าสุดมาแสดง
   useEffect(() => {

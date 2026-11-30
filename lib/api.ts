@@ -155,3 +155,7 @@ export type RiddleResult = { correct: boolean; done: boolean; speech: string; hi
 export const riddleStart = (exclude: string[]) => call<Riddle>("/api/games/riddle/start", post({ exclude }));
 export const riddleAnswer = (id: string, answer: string, attempt: number) =>
   call<RiddleResult>("/api/games/riddle/answer", post({ id, answer, attempt }));
+/** ปลุก HF Inference Endpoint (scale-to-zero) ตอนเปิดแอป ยิงแล้วไม่รอผล ไม่โยน error */
+export function warmupTts(): void {
+  authed("/api/tts/warmup", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => {});
+}
